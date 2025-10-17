@@ -3,7 +3,6 @@ builder = "NIXPACKS"
 buildCommand = "npm install && npm run build"
 
 [deploy]
-startCommand = "npm start"
+startCommand = "next start"
 healthcheckPath = "/"
-healthcheckTimeout = 30
-restartPolicyType = "always"
+restartPolicyType = "ALWAYS"
