@@ -1,0 +1,95 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id               String         @id @default(cuid())
+  email            String         @unique
+  name             String?
+  passwordHash     String
+  paymentReference String         @unique @default(cuid())
+  createdAt        DateTime       @default(now())
+  updatedAt        DateTime       @updatedAt
+  monitorConfig    MonitorConfig?
+  payments         Payment[]
+  subscription     Subscription?
+}
+
+model Subscription {
+  id          String    @id @default(cuid())
+  userId      String    @unique
+  plan        String
+  status      String
+  priceUsd    Float
+  activatedAt DateTime?
+  expiresAt   DateTime?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model Payment {
+  id             String    @id @default(cuid())
+  userId         String
+  signature      String    @unique
+  fromWallet     String
+  amountUsdc     Float
+  reference      String
+  status         String
+  confirmations  Int       @default(0)
+  planType       String
+  subscriptionId String?
+  detectedAt     DateTime  @default(now())
+  confirmedAt    DateTime?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+  user           User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([signature])
+  @@index([reference])
+}
+
+model MonitorConfig {
+  id               String    @id @default(cuid())
+  userId           String    @unique
+  isActive         Boolean   @default(false)
+  rpcUrl           String    @default("https://solana-rpc.publicnode.com")
+  rpcBackupUrls    String[]  @default([])
+  websocketBackupUrls String[] @default([])
+  customTokenMints String[]  @default([])
+  feePercentage    Float     @default(0.03)
+  mainWallet       String?
+  walletSecretKeys String[]  @default([])
+  solKeepAmount    Float     @default(0.06)
+  usdcKeepAmount   Float     @default(5)
+  autoTransferNfts Boolean   @default(true)
+  pollIntervalMs   Int       @default(3000)
+  monitoringMode   String    @default("dual")
+  commitment       String    @default("confirmed")
+  maxRetries       Int       @default(3)
+  retryBackoffMs   Int       @default(2000)
+  lastRunAt        DateTime?
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+  user             User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model TransferLog {
+  id         String   @id @default(cuid())
+  userId     String
+  fromWallet String
+  toWallet   String
+  tokenType  String
+  amount     String
+  signature  String?
+  status     String
+  errorMsg   String?
+  createdAt  DateTime @default(now())
+
+  @@index([userId, createdAt])
+}

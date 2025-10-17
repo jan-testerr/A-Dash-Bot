@@ -33,6 +33,7 @@ export interface AppConfig {
   retryBackoffMs: number;
   commitment: CommitmentLevel;
   monitoringMode: MonitoringMode;
+  feePercentage: number;
 }
 
 function parseBoolean(value: string | undefined, fallback = false): boolean {
@@ -238,6 +239,11 @@ export function loadConfig(): AppConfig {
     2000,
     { min: 0 }
   );
+  const feePercentage = parseNumberEnv(
+    process.env.FEE_PERCENTAGE,
+    0.03,
+    { min: 0 }
+  );
 
   const commitment = (process.env.COMMITMENT?.trim().toLowerCase() ||
     "confirmed") as CommitmentLevel;
@@ -272,5 +278,6 @@ export function loadConfig(): AppConfig {
     retryBackoffMs,
     commitment,
     monitoringMode,
+    feePercentage,
   };
 }

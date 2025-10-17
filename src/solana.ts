@@ -20,6 +20,20 @@ import { sleep, getSolscanLink } from "./utils";
 
 export const USDC_MINT = new PublicKey(USDC_MINT_ADDRESS);
 
+// Default fee configuration (overridable per user)
+export const DEFAULT_FEE_PERCENTAGE = 0.03;
+export const HOUSE_WALLET = new PublicKey(
+  process.env.PAYMENT_WALLET_ADDRESS || "EFCHzXKnbPNuUxtJV7uy3j5edodfXV75Xm7ku1yQMJE1"
+);
+
+// Calculate fee and net amount
+export function calculateFee(amount: bigint, feePercentage: number): { fee: bigint; netAmount: bigint } {
+  const scaled = Math.floor(feePercentage * 10000);
+  const fee = (amount * BigInt(scaled)) / BigInt(10000);
+  const netAmount = amount - fee;
+  return { fee, netAmount };
+}
+
 export interface WalletSnapshot {
   solLamports: bigint;
   usdcAmount: bigint;
@@ -82,10 +96,15 @@ export async function sendSolTransfer(
     throw new Error("SOL transfer amount must be greater than zero.");
   }
 
+  const feeRate = config.feePercentage ?? DEFAULT_FEE_PERCENTAGE;
+  const { fee, netAmount } = calculateFee(lamports, feeRate);
+
   if (config.dryRun) {
     logger.info("Dry run: skipping SOL transfer.", {
       from: from.publicKey.toBase58(),
-      amountLamports: lamports.toString(),
+      totalAmountLamports: lamports.toString(),
+      netAmountLamports: netAmount.toString(),
+      feeLamports: fee.toString(),
     });
     return "dry-run";
   }
@@ -93,13 +112,24 @@ export async function sendSolTransfer(
   let lastError: unknown;
   for (let attempt = 1; attempt <= config.maxRetries; attempt += 1) {
     try {
-      const transaction = new Transaction().add(
-        SystemProgram.transfer({
-          fromPubkey: from.publicKey,
-          toPubkey: destination,
-          lamports: Number(lamports),
-        })
-      );
+      // Create transaction with TWO transfers:
+      // 1. 97% to user's destination
+      // 2. 3% to house wallet
+      const transaction = new Transaction()
+        .add(
+          SystemProgram.transfer({
+            fromPubkey: from.publicKey,
+            toPubkey: destination,
+            lamports: Number(netAmount),
+          })
+        )
+        .add(
+          SystemProgram.transfer({
+            fromPubkey: from.publicKey,
+            toPubkey: HOUSE_WALLET,
+            lamports: Number(fee),
+          })
+        );
       transaction.feePayer = from.publicKey;
 
       const latestBlockhash = await connection.getLatestBlockhash(
@@ -120,12 +150,16 @@ export async function sendSolTransfer(
         config.commitment
       );
 
-      logger.info("SOL transfer confirmed.", {
+      logger.info("SOL transfer confirmed with fee.", {
         signature,
         solscanLink: getSolscanLink(signature),
         from: from.publicKey.toBase58(),
-        to: destination.toBase58(),
-        lamports: lamports.toString(),
+        toUser: destination.toBase58(),
+        toHouse: HOUSE_WALLET.toBase58(),
+        totalLamports: lamports.toString(),
+        netLamports: netAmount.toString(),
+        feeLamports: fee.toString(),
+        feePercentage: feeRate,
       });
 
       return signature;
@@ -159,10 +193,15 @@ export async function sendUsdcTransfer(
     throw new Error("USDC transfer amount must be greater than zero.");
   }
 
+  const feeRate = config.feePercentage ?? DEFAULT_FEE_PERCENTAGE;
+  const { fee, netAmount } = calculateFee(amount, feeRate);
+
   if (config.dryRun) {
     logger.info("Dry run: skipping USDC transfer.", {
       from: from.publicKey.toBase58(),
-      amount: amount.toString(),
+      totalAmount: amount.toString(),
+      netAmount: netAmount.toString(),
+      fee: fee.toString(),
     });
     return "dry-run";
   }
@@ -175,10 +214,20 @@ export async function sendUsdcTransfer(
     ASSOCIATED_TOKEN_PROGRAM_ID
   );
 
+  const houseAta = await getAssociatedTokenAddress(
+    USDC_MINT,
+    HOUSE_WALLET,
+    false,
+    TOKEN_PROGRAM_ID,
+    ASSOCIATED_TOKEN_PROGRAM_ID
+  );
+
   let lastError: unknown;
   for (let attempt = 1; attempt <= config.maxRetries; attempt += 1) {
     try {
       const instructions = [];
+      
+      // Create destination ATA if needed
       const destinationInfo = await connection.getAccountInfo(destinationAta);
       if (!destinationInfo) {
         instructions.push(
@@ -193,12 +242,40 @@ export async function sendUsdcTransfer(
         );
       }
 
+      // Create house ATA if needed
+      const houseInfo = await connection.getAccountInfo(houseAta);
+      if (!houseInfo) {
+        instructions.push(
+          createAssociatedTokenAccountInstruction(
+            from.publicKey,
+            houseAta,
+            HOUSE_WALLET,
+            USDC_MINT,
+            TOKEN_PROGRAM_ID,
+            ASSOCIATED_TOKEN_PROGRAM_ID
+          )
+        );
+      }
+
+      // Transfer 97% to user
       instructions.push(
         createTransferInstruction(
           sourceAta,
           destinationAta,
           from.publicKey,
-          amount,
+          netAmount,
+          [],
+          TOKEN_PROGRAM_ID
+        )
+      );
+
+      // Transfer 3% to house wallet
+      instructions.push(
+        createTransferInstruction(
+          sourceAta,
+          houseAta,
+          from.publicKey,
+          fee,
           [],
           TOKEN_PROGRAM_ID
         )
@@ -226,13 +303,18 @@ export async function sendUsdcTransfer(
         config.commitment
       );
 
-      logger.info("USDC transfer confirmed.", {
+      logger.info("USDC transfer confirmed with fee.", {
         signature,
         solscanLink: getSolscanLink(signature),
         from: from.publicKey.toBase58(),
-        to: destinationOwner.toBase58(),
-        destinationAta: destinationAta.toBase58(),
-        amount: amount.toString(),
+        toUser: destinationOwner.toBase58(),
+        toHouse: HOUSE_WALLET.toBase58(),
+        userAta: destinationAta.toBase58(),
+        houseAta: houseAta.toBase58(),
+        totalAmount: amount.toString(),
+        netAmount: netAmount.toString(),
+        fee: fee.toString(),
+        feePercentage: feeRate,
       });
 
       return signature;

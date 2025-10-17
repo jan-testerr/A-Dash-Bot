@@ -3,5 +3,25 @@ Thumbs.db
 node_modules/
 dist/
 .env
+.env.local
 *.log
 .claude/
+
+# Next.js
+apps/*/.next/
+apps/*/out/
+apps/*/.vercel
+
+# Prisma
+apps/*/prisma/migrations
+*.db
+*.db-journal
+
+# TypeScript
+*.tsbuildinfo
+next-env.d.ts
+
+# IDE
+.vscode/
+.idea/
+*.swp
