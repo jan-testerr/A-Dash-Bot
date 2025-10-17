@@ -19,11 +19,13 @@ export default function DashboardSidebar() {
   ];
 
   return (
-    <aside className="w-64 border-r bg-muted/40 p-6 flex flex-col">
+    <aside className="w-64 border-r border-[#748cab]/20 bg-[#0d1321] p-6 flex flex-col">
       {/* Logo/Brand */}
       <div className="flex items-center gap-2 mb-8">
-        <Wallet className="h-6 w-6" />
-        <span className="font-bold text-lg">AutoSend</span>
+        <div className="w-8 h-8 bg-gradient-to-br from-[#748cab] to-[#3e5c76] rounded-lg flex items-center justify-center">
+          <Wallet className="h-5 w-5 text-[#f0ebd8]" />
+        </div>
+        <span className="font-bold text-lg text-[#f0ebd8]">AutoSend</span>
       </div>
 
       {/* Navigation */}
@@ -36,10 +38,10 @@ export default function DashboardSidebar() {
             <Link
               key={item.href}
               href={item.href}
-              className={`flex items-center gap-3 px-3 py-2 rounded-md transition-colors ${
+              className={`flex items-center gap-3 px-3 py-2 rounded-md transition-all ${
                 isActive
-                  ? "bg-primary text-primary-foreground"
-                  : "hover:bg-muted"
+                  ? "bg-gradient-to-r from-[#748cab] to-[#3e5c76] text-[#f0ebd8] shadow-lg"
+                  : "text-[#748cab] hover:bg-[#1d2d44] hover:text-[#f0ebd8]"
               }`}
               target={isExternal ? "_blank" : undefined}
               rel={isExternal ? "noopener noreferrer" : undefined}
@@ -51,19 +53,19 @@ export default function DashboardSidebar() {
         })}
       </nav>
 
-      <Separator className="my-4" />
+      <Separator className="my-4 bg-[#748cab]/20" />
 
       {/* User Profile */}
       <div className="space-y-4">
-        <div className="px-3 py-2">
-          <p className="text-sm font-medium">{user?.displayName || "User"}</p>
-          <p className="text-xs text-muted-foreground truncate">
+        <div className="px-3 py-2 bg-[#1d2d44]/50 rounded-lg border border-[#748cab]/20">
+          <p className="text-sm font-medium text-[#f0ebd8]">{user?.displayName || "User"}</p>
+          <p className="text-xs text-[#748cab] truncate">
             {user?.primaryEmail ?? ""}
           </p>
         </div>
         <Button
           variant="outline"
-          className="w-full justify-start"
+          className="w-full justify-start border-[#748cab]/50 text-[#748cab] hover:bg-[#748cab]/10 hover:text-[#f0ebd8]"
           onClick={async () => {
             await user?.signOut();
             router.push("/");

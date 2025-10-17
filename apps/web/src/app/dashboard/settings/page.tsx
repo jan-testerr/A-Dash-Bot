@@ -145,19 +145,19 @@ export default function SettingsPage() {
 
   return (
     <div className="space-y-8">
-      <div>
-        <h1 className="text-4xl font-bold">Settings</h1>
-        <p className="text-muted-foreground mt-2">
+      <div className="bg-gradient-to-r from-[#1d2d44] to-[#3e5c76] p-8 rounded-lg border border-[#748cab]/20">
+        <h1 className="text-4xl font-bold text-[#f0ebd8]">Settings</h1>
+        <p className="text-[#748cab] mt-2">
           Configure your wallet monitoring and transfer settings
         </p>
       </div>
 
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
         {/* Wallet Configuration */}
-        <Card>
+        <Card className="bg-[#1d2d44]/50 border-[#748cab]/30 backdrop-blur-sm">
           <CardHeader>
-            <CardTitle>Wallet Configuration</CardTitle>
-            <CardDescription>
+            <CardTitle className="text-[#f0ebd8]">Wallet Configuration</CardTitle>
+            <CardDescription className="text-[#748cab]">
               Set up your destination wallet and monitored wallets
             </CardDescription>
           </CardHeader>
@@ -165,7 +165,7 @@ export default function SettingsPage() {
             {/* Main Wallet */}
             <div className="space-y-2">
               <div className="flex items-center gap-2">
-                <Label htmlFor="mainWallet">Main Wallet Address</Label>
+                <Label htmlFor="mainWallet" className="text-[#f0ebd8]">Main Wallet Address</Label>
                 <TooltipProvider>
                   <Tooltip>
                     <TooltipTrigger>
@@ -193,7 +193,7 @@ export default function SettingsPage() {
             {/* Monitored Wallets */}
             <div className="space-y-2">
               <div className="flex items-center gap-2">
-                <Label htmlFor="walletSecretKeys">Monitored Wallet Private Keys</Label>
+                <Label htmlFor="walletSecretKeys" className="text-[#f0ebd8]">Monitored Wallet Private Keys</Label>
                 <TooltipProvider>
                   <Tooltip>
                     <TooltipTrigger>
@@ -241,17 +241,17 @@ export default function SettingsPage() {
         </Card>
 
         {/* Transfer Thresholds */}
-        <Card>
+        <Card className="bg-[#1d2d44]/50 border-[#748cab]/30 backdrop-blur-sm">
           <CardHeader>
-            <CardTitle>Transfer Thresholds</CardTitle>
-            <CardDescription>
+            <CardTitle className="text-[#f0ebd8]">Transfer Thresholds</CardTitle>
+            <CardDescription className="text-[#748cab]">
               Configure minimum balances to maintain in monitored wallets
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
             <div className="grid md:grid-cols-2 gap-4">
               <div className="space-y-2">
-                <Label htmlFor="solKeepAmount">SOL Keep Amount</Label>
+                <Label htmlFor="solKeepAmount" className="text-[#f0ebd8]">SOL Keep Amount</Label>
                 <Input
                   id="solKeepAmount"
                   type="number"
@@ -267,7 +267,7 @@ export default function SettingsPage() {
               </div>
 
               <div className="space-y-2">
-                <Label htmlFor="usdcKeepAmount">USDC Keep Amount</Label>
+                <Label htmlFor="usdcKeepAmount" className="text-[#f0ebd8]">USDC Keep Amount</Label>
                 <Input
                   id="usdcKeepAmount"
                   type="number"
@@ -285,7 +285,7 @@ export default function SettingsPage() {
 
             <div className="space-y-2">
               <div className="flex items-center gap-2">
-                <Label>Fee Percentage</Label>
+                <Label className="text-[#f0ebd8]">Fee Percentage</Label>
                 <TooltipProvider>
                   <Tooltip>
                     <TooltipTrigger>
@@ -307,7 +307,7 @@ export default function SettingsPage() {
 
             <div className="space-y-2">
               <div className="flex items-center gap-2">
-                <Label htmlFor="customTokenMints">Custom Token Mints (optional)</Label>
+                <Label htmlFor="customTokenMints" className="text-[#f0ebd8]">Custom Token Mints (optional)</Label>
                 <TooltipProvider>
                   <Tooltip>
                     <TooltipTrigger>
@@ -335,7 +335,7 @@ export default function SettingsPage() {
 
             <div className="flex items-center justify-between">
               <div className="space-y-0.5">
-                <Label htmlFor="autoTransferNfts">Auto-Transfer NFTs</Label>
+                <Label htmlFor="autoTransferNfts" className="text-[#f0ebd8]">Auto-Transfer NFTs</Label>
                 <p className="text-sm text-muted-foreground">
                   Automatically transfer NFTs to main wallet (FREE - no 3% fee)
                 </p>
@@ -351,18 +351,18 @@ export default function SettingsPage() {
         </Card>
 
         {/* Advanced Settings */}
-        <Accordion type="single" collapsible className="border rounded-lg">
+        <Accordion type="single" collapsible className="bg-[#1d2d44]/50 border-[#748cab]/30 rounded-lg backdrop-blur-sm">
           <AccordionItem value="advanced" className="border-none">
-            <AccordionTrigger className="px-6">
-              <CardTitle className="text-base">Advanced Settings</CardTitle>
+            <AccordionTrigger className="px-6 text-[#f0ebd8] hover:text-[#748cab]">
+              <CardTitle className="text-base text-[#f0ebd8]">Advanced Settings</CardTitle>
             </AccordionTrigger>
-            <AccordionContent className="px-6 pb-6 space-y-4">
+            <AccordionContent className="px-6 pb-6 space-y-4 text-[#748cab]">
               {/* RPC Settings */}
               <div className="space-y-4">
-                <h4 className="font-medium">RPC Configuration</h4>
+                <h4 className="font-medium text-[#f0ebd8]">RPC Configuration</h4>
                 <div className="grid md:grid-cols-2 gap-4">
                   <div className="space-y-2">
-                    <Label htmlFor="rpcUrl">Primary RPC URL</Label>
+                    <Label htmlFor="rpcUrl" className="text-[#f0ebd8]">Primary RPC URL</Label>
                     <Input
                       id="rpcUrl"
                       placeholder="https://solana-rpc.publicnode.com"
@@ -374,7 +374,7 @@ export default function SettingsPage() {
                   </div>
 
                   <div className="space-y-2">
-                    <Label htmlFor="websocketUrl">Primary WebSocket URL</Label>
+                    <Label htmlFor="websocketUrl" className="text-[#f0ebd8]">Primary WebSocket URL</Label>
                     <Input
                       id="websocketUrl"
                       placeholder="wss://solana-rpc.publicnode.com"
@@ -387,7 +387,7 @@ export default function SettingsPage() {
                 </div>
 
                 <div className="space-y-2">
-                  <Label htmlFor="rpcBackupUrls">Backup RPC URLs (optional)</Label>
+                  <Label htmlFor="rpcBackupUrls" className="text-[#f0ebd8]">Backup RPC URLs (optional)</Label>
                   <Textarea
                     id="rpcBackupUrls"
                     placeholder="https://... (one per line)"
@@ -397,7 +397,7 @@ export default function SettingsPage() {
                 </div>
 
                 <div className="space-y-2">
-                  <Label htmlFor="websocketBackupUrls">Backup WebSocket URLs (optional)</Label>
+                  <Label htmlFor="websocketBackupUrls" className="text-[#f0ebd8]">Backup WebSocket URLs (optional)</Label>
                   <Textarea
                     id="websocketBackupUrls"
                     placeholder="wss://... (one per line)"
@@ -410,7 +410,7 @@ export default function SettingsPage() {
               {/* Monitoring Mode */}
               <div className="space-y-2">
                 <div className="flex items-center gap-2">
-                  <Label htmlFor="monitoringMode">Monitoring Mode</Label>
+                  <Label htmlFor="monitoringMode" className="text-[#f0ebd8]">Monitoring Mode</Label>
                   <TooltipProvider>
                     <Tooltip>
                       <TooltipTrigger>
@@ -447,7 +447,7 @@ export default function SettingsPage() {
 
               {/* Poll Interval */}
               <div className="space-y-2">
-                <Label htmlFor="pollIntervalMs">Poll Interval (ms)</Label>
+                <Label htmlFor="pollIntervalMs" className="text-[#f0ebd8]">Poll Interval (ms)</Label>
                 <Input
                   id="pollIntervalMs"
                   type="number"
@@ -464,7 +464,7 @@ export default function SettingsPage() {
 
               {/* Commitment Level */}
               <div className="space-y-2">
-                <Label htmlFor="commitment">Commitment Level</Label>
+                <Label htmlFor="commitment" className="text-[#f0ebd8]">Commitment Level</Label>
                 <Select
                   value={watch("commitment")}
                   // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -484,7 +484,7 @@ export default function SettingsPage() {
               {/* Retry Settings */}
               <div className="grid md:grid-cols-2 gap-4">
                 <div className="space-y-2">
-                  <Label htmlFor="maxRetries">Max Retries</Label>
+                  <Label htmlFor="maxRetries" className="text-[#f0ebd8]">Max Retries</Label>
                   <Input
                     id="maxRetries"
                     type="number"
@@ -496,7 +496,7 @@ export default function SettingsPage() {
                 </div>
 
                 <div className="space-y-2">
-                  <Label htmlFor="retryBackoffMs">Retry Backoff (ms)</Label>
+                  <Label htmlFor="retryBackoffMs" className="text-[#f0ebd8]">Retry Backoff (ms)</Label>
                   <Input
                     id="retryBackoffMs"
                     type="number"
