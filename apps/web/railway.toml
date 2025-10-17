@@ -1,9 +1,8 @@
 [build]
 builder = "NIXPACKS"
-buildCommand = "npm install && npm run build"
+buildCommand = "npm install && npx prisma migrate deploy && npx prisma generate && npm run build"
 
 [deploy]
-preDeployCommand = "npx prisma migrate deploy"
 startCommand = "next start"
 healthcheckPath = "/"
 restartPolicyType = "ALWAYS"
