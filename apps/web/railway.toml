@@ -3,6 +3,6 @@ builder = "NIXPACKS"
 buildCommand = "npx prisma migrate deploy && npx prisma generate && npm run build"
 
 [deploy]
-startCommand = "next start"
+startCommand = "node .next/standalone/server.js"
 healthcheckPath = "/"
 restartPolicyType = "ALWAYS"
