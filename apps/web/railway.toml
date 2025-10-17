@@ -4,5 +4,4 @@ buildCommand = "npx prisma migrate deploy && npx prisma generate && npm run buil
 
 [deploy]
 startCommand = "node .next/standalone/server.js"
-healthcheckPath = "/"
 restartPolicyType = "ALWAYS"
