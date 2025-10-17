@@ -2,5 +2,5 @@
 buildCommand = "npx prisma migrate deploy && npx prisma generate && npm run build"
 
 [deploy]
-startCommand = "node .next/standalone/server.js"
+startCommand = "npm start"
 restartPolicyType = "ALWAYS"
