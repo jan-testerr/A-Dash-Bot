@@ -60,6 +60,7 @@ model MonitorConfig {
   isActive         Boolean   @default(false)
   rpcUrl           String    @default("https://solana-rpc.publicnode.com")
   rpcBackupUrls    String[]  @default([])
+  websocketUrl     String    @default("wss://solana-rpc.publicnode.com")
   websocketBackupUrls String[] @default([])
   customTokenMints String[]  @default([])
   feePercentage    Float     @default(0.03)

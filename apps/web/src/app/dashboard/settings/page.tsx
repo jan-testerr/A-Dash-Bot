@@ -97,7 +97,7 @@ export default function SettingsPage() {
         const { feePercentage, ...formValues } = data;
         Object.entries(formValues).forEach(([key, value]) => {
           if (key in settingsSchema.shape) {
-            setValue(key as keyof SettingsForm, value);
+            setValue(key as keyof SettingsForm, value as SettingsForm[keyof SettingsForm]);
           }
         });
         if (typeof feePercentage === "number") {
